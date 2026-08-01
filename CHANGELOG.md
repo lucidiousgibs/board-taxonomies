@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- Raspberry Pi 5 AI Kit as an SBC + AI/ML Accelerator dual-category edge case
+- Worked classification example (Milk-V Duo S) walking the Decision Tree step by step
+- FriendlyElec NanoPi Zero2 to eSBC examples and the cracker form factor (45 × 45 mm)
+- **260-pin SODIMM ("Jetson-style") as a distinct CM/SoM connector grouping** — 69.6 × 45 mm typical module size, off-the-shelf DDR4 socket carrying a vendor-defined pinout
+- Electrical compatibility warning for modules sharing a connector, covering differing supply rails, NVIDIA's MODULE_ID strap, and cross-generation pinout changes
+
+### Changed
+- **Split the SODIMM form factor into its three generations** (200-pin DDR2, 204-pin DDR3, 260-pin DDR4) — pin count, pitch and key-notch position differ, so modules are not interchangeable between them
+- Corrected NVIDIA Jetson placement: the Nano/TX2 NX/Xavier NX/Orin Nano/Orin NX line uses a standard 260-pin SODIMM socket, not a custom connector. Only AGX Xavier/AGX Orin (699-pin) and TX1/TX2 (400-pin) are custom
+- Moved Toradex Apalis from SODIMM to custom connectors (it uses an MXM3 edge connector)
+- CM5 connector count now noted as vendor-dependent (2× or 3× 100-pin B2B) rather than fixed at three
+- Normalised gumstick and cracker dimensions, which were stated three different ways across the document
+
+### Fixed
+- Removed Milk-V Oasis from SBC examples — it has never shipped (development paused indefinitely after TSMC suspended SG2380 fabrication)
+- "License" → "Licence" and "toward" → "towards" in README notes and form factor sections
+
 ## [1.1.0] - 2026-02-21
 
 ### Added

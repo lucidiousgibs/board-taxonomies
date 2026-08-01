@@ -52,7 +52,6 @@ Examples:
 - Milk-V Mars
 - Pine64 ROCK64
 - SpacemiT Muse Pi Pro
-- Milk-V Oasis (RISC-V, Mini-ITX)
 
 ### 🖥️ Compute Module / System-on-Module (CM/SoM)
 The core computing system without fixed I/O, designed for integration into custom carrier boards. The terms "Compute Module" and "System-on-Module" are used interchangeably in the industry with no meaningful technical distinction.
@@ -68,17 +67,32 @@ Key characteristics:
 
 **CM4/CM5 Connector Standard** (emerging de facto standard):
 - **CM4 format**: 2× 100-pin B2B connectors, 55 × 40 mm
-- **CM5 format**: 3× 100-pin B2B connectors, 55 × 40 mm (backward compatible with CM4 carriers for basic I/O)
+- **CM5 format**: 55 × 40 mm, largely backward compatible with CM4 carriers for basic I/O. Connector count varies by vendor — Raspberry Pi CM5 keeps the CM4 arrangement of 2× 100-pin B2B connectors, while some third-party CM5-class modules add a third 100-pin connector for extra interfaces (SATA, UFS, DisplayPort, additional PCIe)
 - Broad ecosystem support with many compatible carrier boards available
 - Examples: Raspberry Pi CM4/CM5, Radxa CM3/CM4/CM5, Orange Pi CM5, Milk-V Mars CM, Pine64 SOQuartz
 
-**SODIMM Form Factor** (67.6 × 30 mm, laptop memory connector):
-- Established standard with wide industrial adoption
-- Examples: Raspberry Pi CM1-3/CM4S, Pine64 SOPINE, Toradex Colibri/Apalis, many industrial modules
+**SODIMM Form Factor** (laptop memory edge connector — three generations are in use, and they are _not_ interchangeable):
+- **200-pin** (DDR2 socket, JEDEC MO-224): Raspberry Pi CM1/CM3/CM3+/CM4S, ~67.6 × 31 mm
+- **204-pin** (DDR3 socket, JEDEC MO-268, 0.6 mm pitch): Pine64 SOPine, ~67.9 × 31 mm; Toradex Colibri
+- **260-pin** (DDR4 socket, JEDEC MO-310, 0.5 mm pitch): the largest and most active group — see below
+- Pin count, pitch and key-notch position all differ between generations, so a module of one generation cannot be seated in a socket of another
+
+**260-pin SODIMM** (the "Jetson-style" module footprint):
+- Established as a de facto footprint by NVIDIA's Jetson modules, and now adopted by other vendors targeting the same carriers
+- Typical module size is 69.6 × 45 mm — taller than the 69.6 × 30 mm JEDEC memory-module outline the socket was designed for
+- The socket itself is an off-the-shelf DDR4 SODIMM part; the _pinout_ carried across it is vendor-defined, with no standards body behind it
+- Examples: NVIDIA Jetson Nano, Jetson TX2 NX, Jetson Xavier NX, Jetson Orin Nano, Jetson Orin NX, Luckfox Core3576, SpacemiT K3 CoM260 _("CoM260" is SpacemiT's own product name — CoM for Core Module, 260 for the pin count — not a published standard)_, youyeetoo K1 _(Intel N100; 82 × 71 mm module, so it shares the connector but not the 69.6 × 45 mm outline)_
 
 **Custom Connector Implementations**:
 - Proprietary or manufacturer-specific connector designs
-- Examples: NVIDIA Jetson modules, Variscite VAR-SOM, Phytec phyCORE, Boundary Devices Nitrogen, Debix SOM, Intel NUC compute elements
+- Examples: NVIDIA Jetson AGX Xavier/AGX Orin (699-pin board-to-board, 100 × 87 mm) and Jetson TX1/TX2 (400-pin board-to-board, 87 × 50 mm), Toradex Apalis (MXM3 edge connector), Variscite VAR-SOM, Phytec phyCORE, Boundary Devices Nitrogen, Debix SOM, Intel NUC compute elements
+
+**A shared connector is a mechanical fact, not an electrical guarantee:**
+- Supply voltages differ between modules that fit the same socket. Among 260-pin modules alone: Jetson Nano and Jetson Xavier NX are rated 5 V on VDD_IN, Jetson Orin NX/Orin Nano accept 5–20 V, Luckfox Core3576 is specified 5 V, and the youyeetoo K1 takes 12 V
+- NVIDIA added a MODULE_ID strap (pin 217) specifically so a carrier can identify a 5 V-only module before applying a higher rail — vendor acknowledgement that the hazard is real
+- Pinouts are vendor-defined and can change between generations of one vendor's own range: NVIDIA states Jetson Orin NX/Orin Nano modules are _not_ pin-compatible with Jetson Xavier NX modules
+- Raspberry Pi make the same point about their own modules: the CM1/CM3/CM3+/CM4S fit a standard DDR2 SODIMM socket, but "the pinout of the Compute Module is not the same as a DDR2 SODIMM module; they are not electrically compatible"
+- _Always check the module datasheet against the carrier specification. A module that fits is not necessarily a module that is safe to power._
 
 ### 🌐 Embedded Single Board Computer (eSBC)
 Similar to an SBC but designed for headless or embedded display operation. The key differentiator is the lack of GPU capabilities for general computing.
@@ -91,13 +105,14 @@ Key characteristics:
 - Accessed via SSH, UART, or similar for headless variants
 - Often used in embedded applications (IoT gateways, industrial controllers, camera systems)
 - May have reduced I/O compared to full SBCs
-- Often in gumstick (~50-70 × 20 mm), cracker (~50 × 50 mm) or stamp (~25 × 25 mm) form factors
+- Often in gumstick (51 × 21 mm, extending to ~70 mm), cracker (43 × 43 mm to 50 × 50 mm) or stamp (~25 × 25 mm) form factors
 
 Examples:
 - Pine64 Ox64
 - Milk-V Duo S
 - Luckfox Pico Pro
 - Luckfox Lyra (RV3506G2 — HDMI via VPU for HMI, no 3D GPU)
+- FriendlyElec NanoPi Zero2 (RK3528A — headless, no display output of any kind)
 - Many industrial Linux boards (headless variants without GPU)
 
 ### 🔌 Embedded System Board (ESB)
@@ -269,11 +284,12 @@ Different board categories typically align with certain form factors:
 ### Standard Sizes
 - **Credit Card**: 85.6 × 53.98 mm (ISO/IEC 7810 ID-1 standard)
 - **Mini-ITX**: 170 × 170 mm (PC industry standard)
-- **SODIMM**: 67.6 × 30 mm (laptop memory module standard)
+- **SODIMM 200/204-pin**: ~67.6 × 31 mm (DDR2/DDR3 laptop memory module standard)
+- **SODIMM 260-pin**: 69.6 × 45 mm typical for compute modules (DDR4 socket; the JEDEC memory-module outline is 69.6 × 30 mm)
 - **CM4 / CM5**: 55 × 40 mm (Raspberry Pi Compute Module standard)
 - **Gumstick**: 51 × 21 mm base size, may extend to ~70 mm with Ethernet
 - **Stamp**: ~25 × 25 mm (ultra-compact modules)
-- **Cracker**: 43 × 43 mm to 50 × 50 mm (emerging square format; e.g., Milk-V Duo S at 43 × 43 mm, Luckfox Pico Ultra at 50 × 50 mm _(PoE HAT compatibility untested)_)
+- **Cracker**: 43 × 43 mm to 50 × 50 mm (emerging square format; e.g., Milk-V Duo S at 43 × 43 mm, FriendlyElec NanoPi Zero2 at 45 × 45 mm, Luckfox Pico Ultra at 50 × 50 mm _(PoE HAT compatibility untested)_)
 
 ### Emerging Form Factors
 
@@ -297,9 +313,9 @@ While any category can theoretically use any form factor, certain patterns are c
 - Connector standardisation is more important than physical size
 - Size depends on feature set and target application
 
-**eSBCs** trend toward compact formats:
-- Gumstick (51-70 × 20 mm) - Very common
-- Cracker (43-50 × 50 mm) - Emerging standard
+**eSBCs** trend towards compact formats:
+- Gumstick (51 × 21 mm, extending to ~70 mm with Ethernet) - Very common
+- Cracker (43 × 43 mm to 50 × 50 mm) - Emerging standard
 - Stamp (~25 × 25 mm) - Ultra-compact
 - Custom compact sizes
 
@@ -379,4 +395,4 @@ Quick links:
 
 6. **FPGA Boards**: Field-Programmable Gate Arrays are reconfigurable hardware — the silicon has no fixed function until programmed with an HDL design. FPGA-based development boards are therefore classified at the hardware level as a specialised type of Development/Evaluation Board. The functional characteristics of any specific FPGA design loaded onto such a board (which may emulate an SBC, eSBC, ESB, or any other category) are outside the scope of this taxonomy. Classify the *board*, not the *loaded design*.
 
-7. **License**: This taxonomy is available under the [MIT License](LICENSE), making it free to use, modify, and distribute.
+7. **Licence**: This taxonomy is available under the [MIT License](LICENSE), making it free to use, modify, and distribute.
